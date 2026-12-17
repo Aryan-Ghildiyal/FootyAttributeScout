@@ -94,7 +94,7 @@ python -m venv .venv
 
 On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
 
-Place a compatible CSV at `data/players_data.csv`. Its original columns must match the mappings in `src/config.py` and the requirements of `src/data.py`. Install the VS Code Python and Jupyter extensions if you want to work with the notebook, and select the project's virtual environment as the interpreter and notebook kernel.
+Place a compatible CSV at `players_data.csv`. Its original columns must match the mappings in `src/config.py` and the requirements of `src/data.py`. Install the VS Code Python and Jupyter extensions if you want to work with the notebook, and select the project's virtual environment as the interpreter and notebook kernel.
 
 ### Example: search for similar players
 
@@ -111,7 +111,7 @@ Then run:
 from data import load_raw, build_feature_table
 from similarity import PlayerSimilarityEngine
 
-raw = load_raw("../data/players_data.csv")
+raw = load_raw("../players_data.csv")
 features = build_feature_table(raw)
 engine = PlayerSimilarityEngine(features, metric="euclidean")
 
