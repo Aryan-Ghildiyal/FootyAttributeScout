@@ -105,7 +105,7 @@ The tests use synthetic statistics. The benchmark requires the local CSV. The [m
 
 ## Roadmap
 
-### Phase 1 — Player similarity and methodological validation (in progress)
+### Phase 1 — Player similarity and methodological validation (completed)
 
 - [x] Preprocessing and player identifiers
 - [x] Per-90 feature engineering
@@ -117,7 +117,7 @@ The tests use synthetic statistics. The benchmark requires the local CSV. The [m
 - [x] Improve position-restricted retrieval and handle edge cases
 - [x] Add reproducible checks and tests
 
-### Phase 2 — Advanced player profiling (proposed)
+### Phase 2 — Advanced player profiling (in progress)
 
 - [ ] Position-specific feature sets and more flexible role definitions
 - [ ] Investigate feature selection, skew-aware transformations and league-aware scaling
