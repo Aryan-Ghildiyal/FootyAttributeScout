@@ -103,6 +103,10 @@ python -m benchmarks.phase1
 
 The tests use synthetic statistics. The benchmark requires the local CSV. The [methodology](docs/methodology.md#reproducing-the-comparison) describes how to inspect the archived test result without confusing the console reference model with the two finalists.
 
+## Multi-season research
+
+Explore the [nine-season notebook](notebooks/multiseason_data_analysis.ipynb) and [data setup guide](docs/multiseason.md). The research loader uses exact minutes and keeps 2025/26 separate as a partial season. The console retains the Phase 1 snapshot.
+
 ## Roadmap
 
 ### Phase 1 — Player similarity and methodological validation (completed)
