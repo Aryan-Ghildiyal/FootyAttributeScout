@@ -1,140 +1,107 @@
 # FootyAttributeScout
 
-A Python-based football analytics project that explores how statistical player profiles can support player similarity searches and data-driven scouting.
+Find footballers with similar statistical profiles and inspect the actions that put them close together or far apart. The Python console ranks players using 23 per-90 attributes across five European leagues. You can restrict a search to one position, compare two players or change how much each group of attributes matters.
 
-**Status:** Active development — Phase 1: player similarity and experimental evaluation.
+**Phase 1 result** — Balanced Euclidean remains the default. Balanced cosine led the development benchmark on median rank, but both models found just one of nine nominated similar players in the held-out top ten. Use the rankings to identify players for further review.
 
-## Overview
+[Run the console](#run-the-console) · [See an example](#finding-midfielders-like-rodri) · [Read the evidence](#what-the-evaluation-showed) · [Explore the methodology](docs/methodology.md)
 
-When a club needs to replace a player, goals and assists alone rarely tell the whole story. FootyAttributeScout aims to identify players with similar statistical characteristics across attacking, creative, progressive and defensive actions.
+## Run the console
 
-Given a reference player, the engine retrieves nearby players in a standardised numerical feature space. The project is an exploratory scouting aid, not a definitive measure of player quality or tactical suitability.
-
-## Current capabilities
-
-- Load and preprocess a merged FBref-style football statistics CSV.
-- Construct player identifiers and extract primary playing positions (FW, MF, DF).
-- Exclude goalkeepers and players with fewer than three 90-minute equivalents of playing time.
-- Convert counting statistics to 23 per-90 metrics.
-- Standardise features using scikit-learn's StandardScaler.
-- Retrieve statistically similar players using nearest-neighbour search.
-- Support Euclidean and cosine distance.
-- Resolve player names, optionally filter results by primary position, and inspect differences between players' profiles.
-
-The baseline engine is implemented. Experimental evaluation and refinement are ongoing.
-
-## Dataset and feature engineering
-
-The original dataset used during development contained 2,176 player records and 267 columns across five competitions, before preprocessing. The current feature set includes:
-
-| Feature group | Example metrics (per 90 minutes) |
-| --- | --- |
-| Finishing | Non-penalty expected goals, shots, shots on target, attacking-box touches |
-| Creation | Expected assisted goals, shot-creating actions, key passes, passes and crosses into the penalty area |
-| Progression | Progressive passes, progressive carries, successful dribbles, progressive passes received |
-| Defending | Tackles, interceptions, clearances, blocks, ball recoveries, aerial duels won, defensive-box touches |
-| Involvement | Completed passes, carries, touches |
-
-Per-90 rates improve comparability across players with different playing time, while feature standardisation prevents metrics with larger numerical scales from automatically dominating distance calculations.
-
-The raw dataset is not included in this repository. Obtain an appropriately licensed copy of the required input data before running the project. The exact dataset source, season, acquisition date and reuse terms should be documented before distributing any data or derived outputs.
-
-## Methodology
-
-```mermaid
-flowchart LR
-    A[Raw player statistics] --> B[Filter and preprocess]
-    B --> C[Per-90 feature table]
-    C --> D[Standardise features]
-    D --> E[Nearest-neighbour search]
-    E --> F[Optional position filter]
-    F --> G[Ranked similar players]
-```
-
-The engine explores two distance metrics:
-
-- **Euclidean distance:** measures geometric separation between standardised player profiles.
-- **Cosine distance:** measures angular separation between standardised profiles, emphasising their relative patterns rather than vector magnitude.
-
-Nearest-neighbour retrieval is an unsupervised similarity approach. It does not require training labels or predict a player's future performance.
-
-## Repository structure
-
-```text
-FootyAttributeScout/
-├── players_data.csv                # Local dataset; excluded from Git
-│           
-├── src/
-│   ├── __init__.py
-│   ├── config.py                   # Minimum playing time and feature definitions
-│   ├── data.py                     # Loading, preprocessing and feature engineering
-│   └── similarity.py               # Player similarity and retrieval
-│
-├── similarity_experiments.ipynb    # Similarity experiments notebook 
-├── test_data.py
-├── test_similarity.py
-│
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
-The notebook `similarity_experiments.ipynb` contains the experimental analysis. Its exact location may vary with the local project layout.
-
-## Getting started
-
-Clone the repository and open its root folder in VS Code.
+The local Phase 1 environment uses Python 3.11.9. From the repository root in PowerShell, run the following if you already have the environment and dataset.
 
 ```powershell
-git clone https://github.com/Aryan-Ghildiyal/FootyAttributeScout.git
-cd FootyAttributeScout
+.\.venv\Scripts\python.exe main.py
+```
+
+<details>
+<summary>Set up a fresh checkout</summary>
+
+Supply a compatible, appropriately licensed CSV at `data/raw/players_data.csv`. The raw file is excluded from Git. See the [input requirements](docs/methodology.md#input-and-eligibility) for the exact columns. You can run the automated tests without the raw data.
+
+**Windows PowerShell**
+
+```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
 ```
 
-On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
+**macOS or Linux**
 
-Place a compatible CSV at `players_data.csv`. Its original columns must match the mappings in `src/config.py` and the requirements of `src/data.py`. Install the VS Code Python and Jupyter extensions if you want to work with the notebook, and select the project's virtual environment as the interpreter and notebook kernel.
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python main.py
+```
 
-### Example: search for similar players
+</details>
 
-From the repository root, start Python in the source directory:
+| Menu | Try it |
+|---|---|
+| **1** Find similar players | Enter `Rodri`, accept five results and type `y` for midfielders only. |
+| **2** Compare two players | Enter `Mohamed Salah` and `Bukayo Saka` to inspect the largest differences. |
+| **3** View a profile | Check per-90 values, z-scores and feature multipliers for one player. |
+| **4** Change settings | Select Euclidean, cosine or Manhattan, choose a weighting profile and set minimum playing time in units of 90 minutes. |
+| **5** Evaluate | Choose `dev` to compare your settings with uniform Euclidean. |
+| **6** Explore the dataset | View eligible player counts by competition and primary position. |
+| **0** Exit | End the session and discard custom settings. |
+
+To replay the [guided demo inputs](docs/demo-inputs.txt) with the Phase 1 dataset, run the following in PowerShell.
 
 ```powershell
-cd src
-..\.venv\Scripts\python.exe
+Get-Content docs/demo-inputs.txt | .\.venv\Scripts\python.exe main.py
 ```
 
-Then run:
+## Finding midfielders like Rodri
 
-```python
-from data import load_raw, build_feature_table
-from similarity import PlayerSimilarityEngine
+With balanced Euclidean distance and the primary-position filter enabled, the engine returned these five midfielders. A smaller distance means a closer match under the chosen settings.
 
-raw = load_raw("../players_data.csv")
-features = build_feature_table(raw)
-engine = PlayerSimilarityEngine(features, metric="euclidean")
+| Rank | Player | Club | Distance |
+|---:|---|---|---:|
+| 1 | Nicolás González | Manchester City | 1.305 |
+| 2 | Laurent Abergel | Lorient | 1.334 |
+| 3 | Charles Vanhoutte | Nice | 1.495 |
+| 4 | Antonio Blanco | Alavés | 1.508 |
+| 5 | Pathé Ciss | Rayo Vallecano | 1.532 |
 
-player_id = engine.resolve_player("Rodri")
-print(engine.find_similar(player_id, n=5, same_position=True))
+The engine standardises per-90 statistics across all eligible players, then weights five groups of actions. Each group contributes its mean squared standardised gap to the default squared distance. The engine removes the query player, applies any position restriction and ranks every eligible candidate.
+
+**Why compare individual attributes?** Salah and Saka averaged almost identical attacking-box touches per 90, yet Saka ranked 185th for Salah across all positions. Successful dribbles alone explained 44.8% of their squared Euclidean distance. Their playing samples were only 7.0 and 3.8 full-match equivalents. The [worked comparison](docs/methodology.md#why-saka-ranked-185th-for-salah) explains how the distance metric affects that result.
+
+## What the evaluation showed
+
+The [validation CSV](data/validation/player_pairs.csv) contains 60 directed pairs reviewed for footballing similarity. The engine uses no pair labels when calculating distances. We compared six configurations on 42 development pairs, then evaluated two finalists on 18 reserved pairs. No player ID appeared in both sets of labels. All searches ranked 1,043 alternatives without a position filter.
+
+| Split | Balanced model | Hits in five | Hits in ten | Median similar rank ↓ | Mean reciprocal rank ↑ |
+|---|---|---:|---:|---:|---:|
+| Development | Euclidean | 3/21 | 5/21 | 86 | 0.1131 |
+| Development | Cosine | 5/21 | 7/21 | 44 | 0.1362 |
+| Held out | Euclidean | 1/9 | 1/9 | 58 | 0.0488 |
+| Held out | Cosine | 1/9 | 1/9 | 94 | 0.0459 |
+
+On the held-out split, both models placed Dean Huijsen third for Pau Cubarsí. That was their only top-ten hit. Euclidean ranked seven of the nine similar targets closer than cosine did. Neither model returned a labelled dissimilar target in the first ten.
+
+Each positive query has just one nominated target. Other returned players remain unjudged, so the hit rate cannot tell us what proportion of a shortlist is useful. With nine positives, a single extra hit changes the rate by 11.1 percentage points.
+
+| Research record | What it covers |
+|---|---|
+| [Exploratory notebook](notebooks/similarity_experiments.ipynb) | Feature correlations, PCA, weighting and the original eight examples |
+| [Methodology and error analysis](docs/methodology.md) | Input schema, distance formulas, sensitivity checks and limitations |
+| [Six-model development benchmark](docs/phase1-benchmark.md) | All 42 pairs, stability, position breakdowns and the cosine shortlist decision |
+| [Held-out evaluation](docs/phase1-held-out.md) | All 18 reserved pairs and the decision to keep balanced Euclidean |
+| [Implementation guide](docs/implementation.md) | Function-by-function walkthrough of the console and engine |
+
+### Reproduce the checks
+
+With the virtual environment activated, run the [automated tests](tests/) and the [development benchmark](benchmarks/phase1.py) from the repository root.
+
+```bash
+python -m unittest discover -v
+python -m benchmarks.phase1
 ```
 
-The example uses an existing player name and assumes the compatible dataset includes that player. Change the reference player or set `metric="cosine"` to explore other results.
-
-## Research and experiments
-
-The similarity experiments notebook is designed to evaluate the baseline engine before introducing additional scouting modules. It includes:
-
-- Euclidean versus cosine comparison using top-k neighbour overlap and differences in involvement.
-- Position-filtered versus unrestricted retrieval.
-- Principal Component Analysis (PCA) to visualise the feature space.
-- Feature correlation analysis and investigation of redundant or potentially useful attributes.
-- Experiments with feature weighting, balanced feature groups and scouting profiles.
-- Exploratory evaluation using top-k same-position share, neighbour stability under added noise, and manually selected player pairs.
-
-For the current notebook's direct module imports, run it with the working directory set to `src/` (or configure its Python import path to include `src/`). The notebook searches common relative paths for the input CSV; from `src/`, set the dataset path to `../data/players_data.csv` if necessary.
-
-These are experimental methods, not evidence of validated scouting accuracy. Comparative results and conclusions will be added once experiments have been run, reviewed and reproduced.
+The tests use synthetic statistics. The benchmark requires the local CSV. The [methodology](docs/methodology.md#reproducing-the-comparison) describes how to inspect the archived test result without confusing the console reference model with the two finalists.
 
 ## Roadmap
 
@@ -146,9 +113,9 @@ These are experimental methods, not evidence of validated scouting accuracy. Com
 - [x] Euclidean and cosine distance support
 - [x] Position filtering and player comparison explanations
 - [x] Experimental notebook covering feature space and similarity evaluation
-- [ ] Run and document experiment results and select a justified baseline
-- [ ] Improve position-restricted retrieval and handle edge cases
-- [ ] Add reproducible checks and tests
+- [x] Run and document experiment results and select a justified baseline
+- [x] Improve position-restricted retrieval and handle edge cases
+- [x] Add reproducible checks and tests
 
 ### Phase 2 — Advanced player profiling (proposed)
 

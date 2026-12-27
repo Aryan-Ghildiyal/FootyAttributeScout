@@ -1,0 +1,61 @@
+player_a,player_b,label,split,notes
+Erling Haaland (Manchester City),Robert Lewandowski (Barcelona),similar,dev,Penalty box forwards
+Erling Haaland (Manchester City),Declan Rice (Arsenal),different,dev,Striker versus midfielder
+Virgil van Dijk (Liverpool),Gabriel Magalhães (Arsenal),similar,dev,DF - Centre-backs with a strong aerial presence
+Achraf Hakimi (Paris S-G),Denzel Dumfries (Inter),similar,dev,DF - Right-sided defenders who make forward runs into the box
+Pedri (Barcelona),Vitinha (Paris S-G),similar,dev,MF - Central playmakers who progress possession through passing
+Casemiro (Manchester Utd),João Palhinha (Tottenham),similar,dev,MF - Ball-winning midfielders who shield the defence
+Mohamed Salah (Liverpool),Bukayo Saka (Arsenal),similar,dev,FW - Left-footed right wingers who cut inside to shoot or create
+Serhou Guirassy (Dortmund),Patrik Schick (Leverkusen),similar,dev,FW - Central strikers who attack crosses and finish in the box
+William Saliba (Arsenal),Nuno Mendes (Paris S-G),different,dev,Same position DF - Central defender versus overlapping left-back
+Bruno Fernandes (Manchester Utd),João Palhinha (Tottenham),different,dev,Same position MF - Advanced chance creator versus defensive ball winner
+Harry Kane (Bayern Munich),Jules Koundé (Barcelona),different,dev,Across positions FW and DF - Centre-forward versus right-back
+Rodri (Manchester City),Nico Williams (Athletic Club),different,dev,Across positions MF and FW - Deep distributor versus dribbling winger
+Federico Dimarco (Inter),Álex Grimaldo (Leverkusen),similar,dev,DF - Left wing-backs who deliver early crosses and take set pieces
+Alessandro Bastoni (Inter),Nico Schlotterbeck (Dortmund),similar,dev,DF - Left-footed centre-backs who advance play with passes from deep
+Ibrahima Konaté (Liverpool),Dayot Upamecano (Bayern Munich),similar,dev,DF - Athletic centre-backs who step out to challenge and cover space behind
+Pedro Porro (Tottenham),Kieran Trippier (Newcastle Utd),similar,dev,DF - Right-backs who create chances with crosses and dead balls
+James Tarkowski (Everton),Nikola Milenković (Nott'ham Forest),similar,dev,DF - Central defenders who contest aerial balls and clear crosses
+Moisés Caicedo (Chelsea),Tyler Adams (Bournemouth),similar,dev,MF - Mobile holding midfielders who press and break up transitions
+Joshua Kimmich (Bayern Munich),Hakan Çalhanoğlu (Inter),similar,dev,MF - Deep playmakers who switch play and take set pieces
+Federico Valverde (Real Madrid),Nicolò Barella (Inter),similar,dev,MF - Box-to-box runners who support attacks and recover in transition
+Florian Wirtz (Liverpool),Dani Olmo (Barcelona),similar,dev,MF - Attacking midfielders who combine between the lines near the box
+Martín Zubimendi (Arsenal),Stanislav Lobotka (Napoli),similar,dev,MF - Holding midfielders who offer short passing outlets under pressure
+Lamine Yamal (Barcelona),Michael Olise (Bayern Munich),similar,dev,FW - Left-footed right wingers who dribble inside and play final passes
+Vinicius Júnior (Real Madrid),Bradley Barcola (Paris S-G),similar,dev,FW - Direct left wingers who isolate full-backs and carry into the box
+Ollie Watkins (Aston Villa),Viktor Gyökeres (Arsenal),similar,dev,FW - Centre-forwards who run into channels behind the defensive line
+Chris Wood (Nott'ham Forest),Alexander Sørloth (Atlético Madrid),similar,dev,FW - Target forwards who attack aerial deliveries in the box
+Francesco Acerbi (Inter),David Raum (RB Leipzig),different,dev,Same position DF - Central box defender versus high crossing left-back
+Gleison Bremer (Juventus),Raoul Bellanova (Atalanta),different,dev,Same position DF - Tight-marking centre-back versus wide attacking runner
+Lewis Dunk (Brighton),Destiny Udogie (Tottenham),different,dev,Same position DF - Deep ball-playing centre-back versus left-back who carries inside
+Eberechi Eze (Arsenal),Aurélien Tchouaméni (Real Madrid),different,dev,Same position MF - Dribbling attacking midfielder versus defensive screen
+Kevin De Bruyne (Napoli),Idrissa Gana Gueye (Everton),different,dev,Same position MF - Final-third passer versus ball-winning midfielder
+Scott McTominay (Napoli),Adam Wharton (Crystal Palace),different,dev,Same position MF - Late penalty-area runner versus deep distributor
+Jack Grealish (Everton),Jean-Philippe Mateta (Crystal Palace),different,dev,Same position FW - Wide possession carrier versus physical central target
+Kaoru Mitoma (Brighton),Benjamin Šeško (Manchester Utd),different,dev,Same position FW - Touchline dribbler versus aerial centre-forward
+Gonçalo Ramos (Paris S-G),Noni Madueke (Arsenal),different,dev,Same position FW - Penalty-box finisher versus right-wing dribbler
+Rúben Dias (Manchester City),Kylian Mbappé (Real Madrid),different,dev,Across positions DF and FW - Central defensive organiser versus forward running behind
+Micky van de Ven (Tottenham),Phil Foden (Manchester City),different,dev,Across positions DF and MF - Recovery defender versus attacking creator in tight spaces
+Lautaro Martínez (Inter),Granit Xhaka (Sunderland),different,dev,Across positions FW and MF - Central finisher versus deep passing midfielder
+Sandro Tonali (Newcastle Utd),Anthony Gordon (Newcastle Utd),different,dev,Across positions MF and FW - Central distributor versus direct wide runner
+Luka Modrić (Milan),Dan Burn (Newcastle Utd),different,dev,Across positions MF and DF - Tempo-setting passer versus aerial defender
+Raphinha (Barcelona),Cristian Romero (Tottenham),different,dev,Across positions FW and DF - Wide goal threat versus aggressive centre-back
+Marc Cucurella (Chelsea),Julián Álvarez (Atlético Madrid),different,dev,Across positions DF and FW - Supporting left-back versus mobile central striker
+Pau Cubarsí (Barcelona),Dean Huijsen (Real Madrid),similar,test,DF - Centre-backs who seek line-breaking passes from the first phase
+Lucas Digne (Aston Villa),Angeliño (Roma),similar,test,DF - Left-sided defenders who create with crosses from wide positions
+Jonathan Tah (Bayern Munich),Matthijs de Ligt (Manchester Utd),similar,test,DF - Physical central defenders who challenge target forwards in the air
+Alexis Mac Allister (Liverpool),Youri Tielemans (Aston Villa),similar,test,MF - Central passers who link buildup to attack through the lines
+Joelinton (Newcastle Utd),Andre-Frank Zambo Anguissa (Napoli),similar,test,MF - Physical midfielders who win duels and carry through pressure
+Morgan Gibbs-White (Nott'ham Forest),Mikkel Damsgaard (Brentford),similar,test,MF - Advanced playmakers who supply runners with through balls
+Karim Adeyemi (Dortmund),Anthony Elanga (Newcastle Utd),similar,test,FW - Wide transition runners who attack space behind the back line
+Marcus Thuram (Inter),Hugo Ekitike (Liverpool),similar,test,FW - Mobile central forwards who drift wide and carry at defenders
+Mason Greenwood (Marseille),Ritsu Doan (Eint Frankfurt),similar,test,FW - Left-footed right-sided attackers who cut inside to shoot
+Sven Botman (Newcastle Utd),Daniel Muñoz (Crystal Palace),different,test,Same position DF - Central aerial defender versus wing-back making far-post runs
+Arda Güler (Real Madrid),Marten de Roon (Atalanta),different,test,Same position MF - Advanced creative passer versus defensive midfield cover
+Frenkie de Jong (Barcelona),Leon Goretzka (Bayern Munich),different,test,Same position MF - Deep ball carrier versus midfielder making late box runs
+Mohammed Kudus (Tottenham),Rasmus Højlund (Napoli),different,test,Same position FW - Wide dribbler versus central runner attacking the last line
+Christian Pulisic (Milan),Joachim Andersen (Fulham),different,test,Across positions FW and DF - Wide attacker cutting inside versus deep passing centre-back
+Ryan Gravenberch (Liverpool),Moise Kean (Fiorentina),different,test,Across positions MF and FW - Midfield buildup outlet versus penalty-area striker
+Marc Guéhi (Crystal Palace),Dominik Szoboszlai (Liverpool),different,test,Across positions DF and MF - Covering centre-back versus attacking midfield runner
+Bernardo Silva (Manchester City),Willi Orban (RB Leipzig),different,test,Across positions MF and DF - Close-control creator versus aerial centre-back
+Marcus Rashford (Barcelona),Boubacar Kamara (Aston Villa),different,test,Across positions FW and MF - Direct wide scorer versus holding midfielder

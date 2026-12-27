@@ -28,3 +28,7 @@ outputs/
 # OS files
 .DS_Store
 Thumbs.db
+!data/validation/player_pairs.csv
+.codex-log/
+
+tempCodeRunnerFile.*

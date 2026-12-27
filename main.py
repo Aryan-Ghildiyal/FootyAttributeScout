@@ -1,0 +1,158 @@
+"""Run with python main.py from the project directory."""
+import sys
+
+import pandas as pd
+
+from src.config import GROUPS, MIN_90S, RAW_PATH
+from src.data import build_feature_table, load_raw
+from src.evaluation import evaluate, read_pairs
+from src.similarity import PlayerSimilarityEngine
+
+
+def show(frame):
+    if frame.empty:
+        print("No matching rows.")
+    else:
+        print(frame.round(3).to_string(na_rep="-"))
+
+
+def pick_player(engine, prompt):
+    name = input(prompt + " (partial name, Enter to return) > ").strip()
+    if not name:
+        return None
+    try:
+        return engine.resolve_player(name)
+    except KeyError:
+        matches = engine.table.index
+        matches = matches[matches.str.contains(name, case=False, regex=False)]
+        if not len(matches):
+            raise ValueError("No eligible player found. Try a shorter spelling or check minutes.")
+        for i, pid in enumerate(matches[:15], 1):
+            print(f"{i:2}. {pid}")
+        if len(matches) > 15:
+            print("Showing 15 matches. Search again with a longer name to narrow the list.")
+        choice = input("Player number or Enter to return > ").strip()
+        if not choice:
+            return None
+        if not 1 <= int(choice) <= min(len(matches), 15):
+            raise ValueError("Choose a number from the list.")
+        return matches[int(choice) - 1]
+
+
+def search(engine):
+    pid = pick_player(engine, "Find players like")
+    if not pid:
+        return
+    n = int(input("Number of results [5] > ") or 5)
+    mode = input("Same primary position only? [y/N] > ").lower().strip()
+    if mode not in ("", "y", "yes", "n", "no"):
+        raise ValueError("Please enter y or n.")
+    found = engine.find_similar(pid, n, mode in ("y", "yes"))
+    print(f"\nClosest to {pid} | lower distance means closer")
+    show(found.reset_index(drop=True).rename(index=lambda i: i + 1))
+    if len(found) < n:
+        print(f"Only {len(found)} other players qualify.")
+
+
+def compare(engine):
+    a = pick_player(engine, "Player A")
+    if not a:
+        return
+    b = pick_player(engine, "Player B")
+    if not b:
+        return
+    if a == b:
+        raise ValueError("Choose two distinct players.")
+    ranking = engine.ranked_distances(a)
+    print(f"\nA = {a}   B = {b}")
+    print(f"B ranks {ranking.index.get_loc(b)+1} of {len(ranking)} | distance {ranking[b]:.3f}")
+    unit = "squared Euclidean distance" if engine.metric == "euclidean" else f"{engine.metric} distance"
+    if engine.table.at[a, "primary_pos"] == engine.table.at[b, "primary_pos"]:
+        peers = engine.ranked_distances(a, same_position=True)
+        print(f"Within primary position: {peers.index.get_loc(b)+1} of {len(peers)}")
+    print(f"Playing time (90s): A {engine.table.at[a, '90s']} | B {engine.table.at[b, '90s']}")
+    print(f"\nShare of {unit} by group")
+    show(engine.explain_groups(a, b))
+    print("\nAll features, smallest contribution first. abs_diff is the unweighted z-score gap.")
+    show(engine.explain_pair(a, b, top=None))
+
+
+def inspect_player(engine):
+    pid = pick_player(engine, "View player")
+    if pid:
+        print(pid)
+        print(engine.table.loc[pid, ["Comp", "Pos", "Age", "90s"]].to_string())
+        show(pd.DataFrame({"per 90": engine.table.loc[pid, engine.features].astype(float),
+                           "z-score": engine.X.loc[pid], "multiplier": engine.weights}))
+
+
+def configure(raw):
+    metric = {"": "euclidean", "1": "euclidean", "2": "cosine", "3": "manhattan"}.get(
+        input("Distance [1] Euclidean   2 Cosine   3 Manhattan > ").strip())
+    profile = {"": "balanced", "1": "balanced", "2": "uniform", "3": "custom"}.get(
+        input("Weights [1] Balanced   2 Uniform   3 Custom > ").strip())
+    if not metric or not profile:
+        raise ValueError("Unknown metric or profile number.")
+    weights = None
+    if profile == "custom":
+        print("Group importance. 0 disables a group, 2 doubles its weight budget.")
+        weights = {g: float(input(f"{g} [1] > ") or 1) for g in GROUPS}
+    threshold = float(input(f"Minimum 90s [{MIN_90S}] > ") or MIN_90S)
+    table = build_feature_table(raw, threshold)
+    return PlayerSimilarityEngine(table, metric, profile, weights), threshold
+
+
+def benchmark(engine):
+    split = input("Pair split [dev] or test (reserve for final review) > ").strip() or "dev"
+    pairs = read_pairs(split=split)
+    baseline = PlayerSimilarityEngine(engine.table, profile="uniform")
+    print("Evaluating unrestricted searches across 10 noise samples...")
+    scores, ranks = evaluate(engine, pairs, reference=baseline)
+    original, _ = evaluate(baseline, pairs)
+    print("Reference = uniform Euclidean. Fractions range from 0 to 1.")
+    show(pd.DataFrame({"current": scores, "reference": original}))
+    print("Current pair ranks (similar lower, different higher). Missing ranks are excluded.")
+    show(ranks)
+    print("Small example sets are illustrative. A dash means unavailable.")
+
+
+def main():
+    raw = load_raw()
+    threshold = MIN_90S
+    engine = PlayerSimilarityEngine(build_feature_table(raw))
+    actions = {"1": search, "2": compare, "3": inspect_player, "5": benchmark}
+    while True:
+        print(f"\nFOOTY ATTRIBUTE SCOUT  |  {len(engine.table)} players  |  "
+              f"{engine.metric} / {engine.profile}  |  min {threshold:g} x 90")
+        if engine.profile == "custom":
+            print("Group importance:", engine.importance)
+        print("1  Find similar players      2  Compare two players\n"
+              "3  View player profile       4  Change model and minutes\n"
+              "5  Evaluate model            6  Explore dataset\n"
+              "0  Exit")
+        choice = input("Choose > ").strip()
+        try:
+            if choice == "0":
+                return
+            if choice == "4":
+                engine, threshold = configure(raw)
+            elif choice == "6":
+                print(f"{len(raw)} raw records | {len(engine.features)} per-90 features")
+                show(pd.crosstab(engine.table.Comp, engine.table.primary_pos, margins=True))
+            elif choice in actions:
+                actions[choice](engine)
+            else:
+                print("Choose a menu number from 0 to 6.")
+        except (ValueError, OSError, KeyError) as error:
+            print(f"Could not complete that action. {error}")
+
+
+if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+    try:
+        main()
+    except (EOFError, KeyboardInterrupt):
+        print("\nGoodbye.")
+    except (ValueError, OSError) as error:
+        sys.exit(f"Check the dataset at {RAW_PATH}. {error}")
