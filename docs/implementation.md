@@ -99,6 +99,14 @@ Phase 1 uses 42 development and 18 held-out pairs. The first two rows use Haalan
 
 Lower ranks are better for similar pairs, higher for different pairs. Missing metrics appear as a dash. The [held-out report](phase1-held-out.md) shows how one high-ranked pair can dominate MRR in a small sample.
 
+### Selecting a season in main.py
+
+1. Choose 7, type `2024/25` and press Enter at the minutes prompt. One club spell represents one player at one club during that season.
+2. Choose 6 to see the pool, then 2 to compare Mohamed Salah with Bukayo Saka. All distances and z-scores use the eligible players from that season.
+3. Choose 4, accept both model defaults and enter `900`. Compare the same players again. The pool and its averages change, so ranks and distances can change too.
+4. Choose 5 and accept `dev`. In `src/ingestion.py`, `resolve_spell` matches each label by name and birth year, preferring the original club and rejecting ties. `reconcile` maps both sides of each pair, reports unavailable players and keeps pairs with two eligible matches. Both historical benchmarks use these same functions. Review roles before interpreting old seasons with current labels.
+5. Choose 7 then P to restore the original Phase 1 settings. The partial 2025/26 season in the list uses exact minutes, while Phase 1 uses rounded reported 90s.
+
 ### main.py
 
 | Function | Role |
@@ -108,9 +116,11 @@ Lower ranks are better for similar pairs, higher for different pairs. Missing me
 | search | Collects a query, result count and position preference, then displays ranked recommendations. |
 | compare | Shows the directed rank, distance, group totals and all feature contributions. |
 | inspect_player | Displays context, per-90 numbers, z-scores and active multipliers. |
-| configure | Rebuilds the table and engine with the chosen metric, profile, custom importance and minimum 90s. Invalid settings leave the old model active. |
+| season_pool | Cleans one season, previews eligible counts and builds features if at least two spells meet the chosen cutoff. |
+| change_season | Accepts a number or season label, preserves the metric and weights when switching seasons, or restores Phase 1 with P. Enter cancels. |
+| configure | Rebuilds the table and engine with the chosen metric, profile, custom importance and minimum playing time. Invalid settings leave the old model active. |
 | benchmark | Reads the chosen label split and compares the current engine with uniform Euclidean on the same population. |
-| main | Loads the raw file once, starts the default engine and routes menu actions until exit. Option 6 groups eligible records by league and position. |
+| main | Starts the default engine, loads season data on the first use of option 7 and routes menu actions until exit. Option 6 groups eligible records by league and position. |
 
 ### Notebook, tests and repository files
 

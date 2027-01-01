@@ -6,38 +6,11 @@ import pandas as pd
 from src.config import ROOT
 from src.data import add_player_id, build_feature_table, load_raw
 from src.evaluation import evaluate, hit_rate, mean_reciprocal_rank, rank_pairs, read_pairs
-from src.ingestion import load_spells, prepare_spells, season_features
+from src.ingestion import load_spells, prepare_spells, reconcile, season_features
 from src.similarity import PlayerSimilarityEngine
 
 SEASON = "2024/25"
 OUTPUT = ROOT / "outputs" / "season_2024_25"
-
-
-def resolve_spell(pid, roster, historical):
-    """Prefer the original club among exact name/year matches. Never guess on ties."""
-    player = roster.loc[pid]
-    matches = historical.loc[historical.Player.eq(player.Player) & historical.Born.eq(player.Born)]
-    same_club = matches.loc[matches.Squad.eq(player.Squad)]
-    if len(same_club):
-        matches = same_club
-    if len(matches) != 1:
-        return None, "ambiguous" if len(matches) else "absent"
-    row = matches.iloc[0]
-    return f"{row.Player} ({row.Squad})", "same club" if len(same_club) else "changed club"
-
-
-def reconcile(pairs, roster, historical, table):
-    mapped = pairs.copy()
-    audit = []
-    for pid in pd.unique(pairs[["player_a", "player_b"]].values.ravel()):
-        target, status = resolve_spell(pid, roster, historical)
-        if target is not None and target not in table.index:
-            target, status = None, "ineligible"
-        audit.append((pid, target, status))
-    links = pd.DataFrame(audit, columns=["original", "target", "status"]).set_index("original")
-    for col in ("player_a", "player_b"):
-        mapped[col] = pairs[col].map(links.target)
-    return mapped.dropna(subset=["player_a", "player_b"]), links
 
 
 def rank_summary(ranks, similar, pool):

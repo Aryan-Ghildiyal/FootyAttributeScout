@@ -1,6 +1,6 @@
 # Multi-season data guide
 
-Start with [the analysis notebook](../notebooks/multiseason_data_analysis.ipynb). Use the project virtual environment and run all cells from the repository root or the notebooks folder. The saved outputs include two charts and a 2024/25 search. The console and Phase 1 benchmark still use the original snapshot.
+Start with [the analysis notebook](../notebooks/multiseason_data_analysis.ipynb). Use the project virtual environment and run all cells from the repository root or the notebooks folder. The saved outputs include two charts and a 2024/25 search. The console starts on the original Phase 1 snapshot. Choose option 7 to load the season list.
 
 ## Files and provenance
 
@@ -48,4 +48,4 @@ Use `season_features` to select a single season before fitting the scaler. Pooli
 
 See the [playing-time notebook](../notebooks/playing_time_analysis.ipynb) for the analysis. Run `python -m benchmarks.playing_time` with the project environment active to regenerate summary, control and rank CSVs in `outputs/playing_time/`. The notebook uses these local results if present. Set `RECOMPUTE = True` when changing inputs.
 
-With balanced Euclidean, the 270-minute pool retained 2,040 spells and all 40 aligned pairs. The 900-minute pool retained 1,450 spells and 36 pairs, adding one top-ten match. At 1,800 minutes only 761 spells remained. Top-five stability grew from 37.55% to 46.15% across those endpoints, but the increase disappeared when every draw contained 761 spells. Keep 270 as the inclusive historical default and offer 900 as an optional full-season filter. This recommendation does not change the console.
+With balanced Euclidean, the 270-minute pool retained 2,040 spells and all 40 aligned pairs. The 900-minute pool retained 1,450 spells and 36 pairs, adding one top-ten match. At 1,800 minutes only 761 spells remained. Top-five stability grew from 37.55% to 46.15% across those endpoints, but the increase disappeared when every draw contained 761 spells. Keep 270 as the inclusive historical default and offer 900 as an optional full-season filter. Option 7 previews eligible counts before you choose. Option 4 lets you change the cutoff again.

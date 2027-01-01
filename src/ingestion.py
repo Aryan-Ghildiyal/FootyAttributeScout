@@ -97,6 +97,35 @@ def season_features(spells, season):
     return table.join(subset[extra], validate="one_to_one")
 
 
+def resolve_spell(pid, roster, historical):
+    """Prefer the original club among exact name/year matches. Never guess on ties."""
+    if pid not in roster.index:
+        return None, "unknown source ID"
+    player = roster.loc[pid]
+    matches = historical.loc[historical.Player.eq(player.Player) & historical.Born.eq(player.Born)]
+    same_club = matches.loc[matches.Squad.eq(player.Squad)]
+    if len(same_club):
+        matches = same_club
+    if len(matches) != 1:
+        return None, "ambiguous" if len(matches) else "absent"
+    row = matches.iloc[0]
+    return f"{row.Player} ({row.Squad})", "same club" if len(same_club) else "changed club"
+
+
+def reconcile(pairs, roster, historical, table):
+    mapped = pairs.copy()
+    audit = []
+    for pid in pd.unique(pairs[["player_a", "player_b"]].values.ravel()):
+        target, status = resolve_spell(pid, roster, historical)
+        if target is not None and target not in table.index:
+            target, status = None, "ineligible"
+        audit.append((pid, target, status))
+    links = pd.DataFrame(audit, columns=["original", "target", "status"]).set_index("original")
+    for col in ("player_a", "player_b"):
+        mapped[col] = pairs[col].map(links.target)
+    return mapped.dropna(subset=["player_a", "player_b"]), links
+
+
 def build_panel(spells):
     """Attach per-90 values to raw totals. Never fit a pooled cross-season scaler."""
     if spells.empty:

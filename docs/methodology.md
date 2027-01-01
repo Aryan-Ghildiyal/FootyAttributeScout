@@ -89,7 +89,7 @@ In the exploratory ablation, zeroing only successful dribbles while leaving the 
 
 Use the same snapshot, [pair file](../data/validation/player_pairs.csv), minimum of three 90s, global scaling and unrestricted retrieval. From the project root with the environment activated, run `python -m benchmarks.phase1` to compare all six configurations on development data.
 
-The console’s option 5 always uses **uniform Euclidean** as its reference. For the two balanced finalists, compare the **current** column across two separate runs. Option 4 selects metric 1 for Euclidean or 2 for cosine, profile 1 for balanced and threshold 3. Selecting `test` in option 5 replays the archived evaluation. Count similar rows ranked 10 or better for Hit@10, which the console does not display directly.
+For Phase 1 results, start a fresh session or choose 7 then P. The console’s option 5 always uses **uniform Euclidean** as its reference. For the two balanced finalists, compare the **current** column across two separate runs. Option 4 selects metric 1 for Euclidean or 2 for cosine, profile 1 for balanced and threshold 3. Selecting `test` in option 5 replays the archived evaluation. Count similar rows ranked 10 or better for Hit@10, which the console does not display directly.
 
 | Measure | Interpretation |
 |---|---|

@@ -2,7 +2,8 @@ import unittest
 
 import pandas as pd
 
-from benchmarks.season_2024_25 import rank_summary, reconcile, resolve_spell
+from benchmarks.season_2024_25 import rank_summary
+from src.ingestion import reconcile, resolve_spell
 
 
 class HistoricalBenchmarkTests(unittest.TestCase):

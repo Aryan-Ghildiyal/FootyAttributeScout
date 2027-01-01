@@ -4,8 +4,9 @@ import sys
 import pandas as pd
 
 from src.config import GROUPS, MIN_90S, RAW_PATH
-from src.data import build_feature_table, load_raw
+from src.data import add_player_id, build_feature_table, load_raw
 from src.evaluation import evaluate, read_pairs
+from src.ingestion import PARTIAL_SEASON, load_spells, prepare_spells, reconcile, season_features
 from src.similarity import PlayerSimilarityEngine
 
 
@@ -70,7 +71,10 @@ def compare(engine):
     if engine.table.at[a, "primary_pos"] == engine.table.at[b, "primary_pos"]:
         peers = engine.ranked_distances(a, same_position=True)
         print(f"Within primary position: {peers.index.get_loc(b)+1} of {len(peers)}")
-    print(f"Playing time (90s): A {engine.table.at[a, '90s']} | B {engine.table.at[b, '90s']}")
+    if "Min" in engine.table:
+        print(f"Minutes: A {engine.table.at[a, 'Min']:g} | B {engine.table.at[b, 'Min']:g}")
+    else:
+        print(f"Playing time (90s): A {engine.table.at[a, '90s']} | B {engine.table.at[b, '90s']}")
     print(f"\nShare of {unit} by group")
     show(engine.explain_groups(a, b))
     print("\nAll features, smallest contribution first. abs_diff is the unweighted z-score gap.")
@@ -81,12 +85,51 @@ def inspect_player(engine):
     pid = pick_player(engine, "View player")
     if pid:
         print(pid)
-        print(engine.table.loc[pid, ["Comp", "Pos", "Age", "90s"]].to_string())
+        fields = ["Comp", "Pos", "Age", "90s"]
+        if "Min" in engine.table:
+            fields.append("Min")
+        print(engine.table[fields].round(2).loc[pid].to_string())
         show(pd.DataFrame({"per 90": engine.table.loc[pid, engine.features].astype(float),
                            "z-score": engine.X.loc[pid], "multiplier": engine.weights}))
 
 
-def configure(raw):
+def season_pool(records, season, default=270):
+    """Preview the tested cutoffs on one season before fitting the scaler."""
+    clean, _ = prepare_spells(records, min_minutes=0)
+    print("Minimum minutes / eligible club spells")
+    print("   ".join(f"{m} / {clean.Min.ge(m).sum()}" for m in (270, 450, 900, 1350, 1800)))
+    minutes = int(input(f"Minimum minutes (preset or custom) [{default}] > ").strip() or default)
+    if minutes < 0:
+        raise ValueError("Minimum minutes cannot be negative.")
+    eligible = clean[clean.Min >= minutes]
+    if len(eligible) < 2:
+        raise ValueError(f"Too few players in {season} at {minutes} minutes. Try a lower cutoff.")
+    return season_features(eligible, season), minutes
+
+
+def change_season(spells, raw, engine):
+    seasons = sorted(spells.season.unique())
+    for i, season in enumerate(seasons, 1):
+        suffix = " (partial)" if season == PARTIAL_SEASON else ""
+        print(f"{i}  {season}{suffix}")
+    choice = input("Season number or YYYY/YY | P for Phase 1 | Enter to cancel > ").strip()
+    if not choice:
+        return None
+    if choice.lower() == "p":
+        return None, raw, PlayerSimilarityEngine(build_feature_table(raw)), MIN_90S
+    if choice in seasons:
+        season = choice
+    elif choice in map(str, range(1, len(seasons) + 1)):
+        season = seasons[int(choice) - 1]
+    else:
+        raise ValueError("Choose a listed season.")
+    records = spells[spells.season == season]
+    table, minutes = season_pool(records, season)
+    weights = engine.importance if engine.profile == "custom" else None
+    return season, records, PlayerSimilarityEngine(table, engine.metric, engine.profile, weights), minutes
+
+
+def configure(records, season, threshold):
     metric = {"": "euclidean", "1": "euclidean", "2": "cosine", "3": "manhattan"}.get(
         input("Distance [1] Euclidean   2 Cosine   3 Manhattan > ").strip())
     profile = {"": "balanced", "1": "balanced", "2": "uniform", "3": "custom"}.get(
@@ -97,14 +140,25 @@ def configure(raw):
     if profile == "custom":
         print("Group importance. 0 disables a group, 2 doubles its weight budget.")
         weights = {g: float(input(f"{g} [1] > ") or 1) for g in GROUPS}
-    threshold = float(input(f"Minimum 90s [{MIN_90S}] > ") or MIN_90S)
-    table = build_feature_table(raw, threshold)
+    if season:
+        table, threshold = season_pool(records, season, threshold)
+    else:
+        threshold = float(input(f"Minimum 90s [{MIN_90S}] > ") or MIN_90S)
+        table = build_feature_table(records, threshold)
     return PlayerSimilarityEngine(table, metric, profile, weights), threshold
 
 
-def benchmark(engine):
+def benchmark(engine, raw, records, season):
     split = input("Pair split [dev] or test (reserve for final review) > ").strip() or "dev"
     pairs = read_pairs(split=split)
+    if season:
+        roster = add_player_id(raw).set_index("player_id")
+        total = len(pairs)
+        pairs, links = reconcile(pairs, roster, records, engine.table)
+        print(f"{season}: {len(pairs)}/{total} pairs available. Check historical role changes.")
+        changed = links[links.status != "same club"]
+        if not changed.empty:
+            show(changed)
     baseline = PlayerSimilarityEngine(engine.table, profile="uniform")
     print("Evaluating unrestricted searches across 10 noise samples...")
     scores, ranks = evaluate(engine, pairs, reference=baseline)
@@ -118,31 +172,45 @@ def benchmark(engine):
 
 def main():
     raw = load_raw()
+    records = raw
+    season = spells = None
     threshold = MIN_90S
     engine = PlayerSimilarityEngine(build_feature_table(raw))
-    actions = {"1": search, "2": compare, "3": inspect_player, "5": benchmark}
+    actions = {"1": search, "2": compare, "3": inspect_player}
     while True:
-        print(f"\nFOOTY ATTRIBUTE SCOUT  |  {len(engine.table)} players  |  "
-              f"{engine.metric} / {engine.profile}  |  min {threshold:g} x 90")
+        label = season or f"{PARTIAL_SEASON} Phase 1"
+        if season in (None, PARTIAL_SEASON):
+            label += " (partial)"
+        unit = "min" if season else "reported 90s"
+        print(f"\nFOOTY ATTRIBUTE SCOUT  |  {label}  |  {len(engine.table)} club spells\n"
+              f"{engine.metric} / {engine.profile}  |  minimum {threshold:g} {unit}")
         if engine.profile == "custom":
             print("Group importance:", engine.importance)
         print("1  Find similar players      2  Compare two players\n"
               "3  View player profile       4  Change model and minutes\n"
               "5  Evaluate model            6  Explore dataset\n"
-              "0  Exit")
+              "7  Change season             0  Exit")
         choice = input("Choose > ").strip()
         try:
             if choice == "0":
                 return
             if choice == "4":
-                engine, threshold = configure(raw)
+                engine, threshold = configure(records, season, threshold)
+            elif choice == "5":
+                benchmark(engine, raw, records, season)
             elif choice == "6":
-                print(f"{len(raw)} raw records | {len(engine.features)} per-90 features")
+                print(f"{len(records)} raw records | {len(engine.features)} per-90 features")
                 show(pd.crosstab(engine.table.Comp, engine.table.primary_pos, margins=True))
+            elif choice == "7":
+                if spells is None:
+                    spells = load_spells()
+                selection = change_season(spells, raw, engine)
+                if selection:
+                    season, records, engine, threshold = selection
             elif choice in actions:
                 actions[choice](engine)
             else:
-                print("Choose a menu number from 0 to 6.")
+                print("Choose a menu number from 0 to 7.")
         except (ValueError, OSError, KeyError) as error:
             print(f"Could not complete that action. {error}")
 

@@ -42,9 +42,10 @@ python3 -m venv .venv
 | **1** Find similar players | Enter `Rodri`, accept five results and type `y` for midfielders only. |
 | **2** Compare two players | Enter `Mohamed Salah` and `Bukayo Saka` to inspect the largest differences. |
 | **3** View a profile | Check per-90 values, z-scores and feature multipliers for one player. |
-| **4** Change settings | Select Euclidean, cosine or Manhattan, choose a weighting profile and set minimum playing time in units of 90 minutes. |
+| **4** Change settings | Select Euclidean, cosine or Manhattan, choose a weighting profile and set minimum playing time in reported 90s for Phase 1 or exact minutes for a selected season. |
 | **5** Evaluate | Choose `dev` to compare your settings with uniform Euclidean. |
 | **6** Explore the dataset | View eligible player counts by competition and primary position. |
+| **7** Change season | Choose `2024/25`, then press Enter for 270 minutes or enter `900`. Choose `P` to restore Phase 1 defaults. |
 | **0** Exit | End the session and discard custom settings. |
 
 To replay the [guided demo inputs](docs/demo-inputs.txt) with the Phase 1 dataset, run the following in PowerShell.
@@ -105,7 +106,7 @@ The tests use synthetic statistics. The benchmark requires the local CSV. The [m
 
 ## Multi-season research
 
-Explore the [nine-season notebook](notebooks/multiseason_data_analysis.ipynb) and [data setup guide](docs/multiseason.md). The research loader uses exact minutes and keeps 2025/26 separate as a partial season. The console retains the Phase 1 snapshot.
+Explore the [nine-season notebook](notebooks/multiseason_data_analysis.ipynb) and [data setup guide](docs/multiseason.md). The research loader uses exact minutes and keeps 2025/26 separate as a partial season. The console starts with the Phase 1 snapshot. Option 7 loads `data/raw/players_2017_2025.csv` on demand. Each search uses one season at a time.
 
 ## Roadmap
 
