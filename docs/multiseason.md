@@ -42,4 +42,10 @@ The provisional `person_key` combines name and birth year. Of 1,035 current spel
 
 ## Research boundary
 
-Use `season_features` to select a single season before fitting the scaler. Pooling seasons would mix different reference populations and allow a player's other seasons into the recommendations. The next benchmark should first reconcile development labels with the clubs in 2024/25 and report any unmatched targets. Preserve the original [Phase 1 test results](phase1-held-out.md).
+Use `season_features` to select a single season before fitting the scaler. Pooling seasons would mix different reference populations and allow a player's other seasons into the recommendations. The [2024/25 development benchmark](benchmark-2024-25.md) reconciles historical clubs and reports the missing targets. Preserve the original [Phase 1 test results](phase1-held-out.md).
+
+## Choosing a minimum for 2024/25
+
+See the [playing-time notebook](../notebooks/playing_time_analysis.ipynb) for the analysis. Run `python -m benchmarks.playing_time` with the project environment active to regenerate summary, control and rank CSVs in `outputs/playing_time/`. The notebook uses these local results if present. Set `RECOMPUTE = True` when changing inputs.
+
+With balanced Euclidean, the 270-minute pool retained 2,040 spells and all 40 aligned pairs. The 900-minute pool retained 1,450 spells and 36 pairs, adding one top-ten match. At 1,800 minutes only 761 spells remained. Top-five stability grew from 37.55% to 46.15% across those endpoints, but the increase disappeared when every draw contained 761 spells. Keep 270 as the inclusive historical default and offer 900 as an optional full-season filter. This recommendation does not change the console.
